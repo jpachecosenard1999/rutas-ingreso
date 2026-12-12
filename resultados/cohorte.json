@@ -1,0 +1,377 @@
+{
+ "entrevista": {
+  "A01": 0.3,
+  "A02": 0.3,
+  "A03": -0.12,
+  "A04": -0.76,
+  "A05": 0.73,
+  "A06": 0.36,
+  "A07": 1.17,
+  "A08": -0.28,
+  "A09": -0.66,
+  "A10": -1.59,
+  "A11": -0.28,
+  "A12": 0.11,
+  "A13": 1.42,
+  "A14": 1.06,
+  "A15": -0.41,
+  "A16": -0.88,
+  "A17": 0.24,
+  "A18": 0.05,
+  "A19": -0.81,
+  "A20": 0.72,
+  "A21": 0.04,
+  "A22": -0.82,
+  "A23": -0.5,
+  "A24": -1.25,
+  "A25": -1.15,
+  "A26": 1.36,
+  "A27": 0.56,
+  "A28": -0.54,
+  "A29": -2.32,
+  "A30": 0.91,
+  "A31": 1.38,
+  "A32": -0.43,
+  "A33": -0.21,
+  "A34": -1.28,
+  "A35": 0.74,
+  "A36": 0.95,
+  "A37": 0.91,
+  "A38": -0.46,
+  "A39": 0.38,
+  "A40": 1.83,
+  "A41": -2.47
+ },
+ "C1-B": {
+  "aciertos_mu": 16,
+  "aciertos_bayes": 16,
+  "empate_en_corte": false,
+  "zona": [
+   {
+    "id": "A19",
+    "ruta": "EXANI",
+    "theta": 0.099,
+    "mu": 0.329,
+    "lugar_compartido": 14,
+    "P_beca": 0.809,
+    "entrevista": -0.81,
+    "lugar_final_mu": 14,
+    "beca_mu": true,
+    "beca_bayes": true,
+    "beca_optima": true
+   },
+   {
+    "id": "A20",
+    "ruta": "EXANI",
+    "theta": 0.51,
+    "mu": 0.023,
+    "lugar_compartido": 15,
+    "P_beca": 0.569,
+    "entrevista": 0.72,
+    "lugar_final_mu": 15,
+    "beca_mu": true,
+    "beca_bayes": true,
+    "beca_optima": true
+   },
+   {
+    "id": "A39",
+    "ruta": "JCR",
+    "theta": -1.027,
+    "mu": -0.006,
+    "lugar_compartido": 16,
+    "P_beca": 0.529,
+    "entrevista": 0.38,
+    "lugar_final_mu": 16,
+    "beca_mu": true,
+    "beca_bayes": true,
+    "beca_optima": false
+   },
+   {
+    "id": "A09",
+    "ruta": "EXANI",
+    "theta": 0.536,
+    "mu": -0.052,
+    "lugar_compartido": 17,
+    "P_beca": 0.501,
+    "entrevista": -0.66,
+    "lugar_final_mu": 17,
+    "beca_mu": true,
+    "beca_bayes": true,
+    "beca_optima": true
+   },
+   {
+    "id": "A21",
+    "ruta": "EXANI",
+    "theta": -0.303,
+    "mu": -0.205,
+    "lugar_compartido": 18,
+    "P_beca": 0.358,
+    "entrevista": 0.04,
+    "lugar_final_mu": 18,
+    "beca_mu": true,
+    "beca_bayes": true,
+    "beca_optima": false
+   },
+   {
+    "id": "A04",
+    "ruta": "EXANI",
+    "theta": 0.452,
+    "mu": -0.218,
+    "lugar_compartido": 19,
+    "P_beca": 0.347,
+    "entrevista": -0.76,
+    "lugar_final_mu": 19,
+    "beca_mu": false,
+    "beca_bayes": false,
+    "beca_optima": true
+   },
+   {
+    "id": "A22",
+    "ruta": "EXANI",
+    "theta": -0.317,
+    "mu": -0.218,
+    "lugar_compartido": 19,
+    "P_beca": 0.347,
+    "entrevista": -0.82,
+    "lugar_final_mu": 20,
+    "beca_mu": false,
+    "beca_bayes": false,
+    "beca_optima": false
+   },
+   {
+    "id": "A05",
+    "ruta": "EXANI",
+    "theta": -0.08,
+    "mu": -0.27,
+    "lugar_compartido": 21,
+    "P_beca": 0.304,
+    "entrevista": 0.73,
+    "lugar_final_mu": 21,
+    "beca_mu": false,
+    "beca_bayes": false,
+    "beca_optima": true
+   },
+   {
+    "id": "A32",
+    "ruta": "GRE",
+    "theta": -0.29,
+    "mu": -0.337,
+    "lugar_compartido": 22,
+    "P_beca": 0.255,
+    "entrevista": -0.43,
+    "lugar_final_mu": 22,
+    "beca_mu": false,
+    "beca_bayes": false,
+    "beca_optima": false
+   }
+  ],
+  "elo_10_corridas": [
+   {
+    "A04": false,
+    "A22": false
+   },
+   {
+    "A04": false,
+    "A22": false
+   },
+   {
+    "A04": false,
+    "A22": false
+   },
+   {
+    "A04": false,
+    "A22": false
+   },
+   {
+    "A04": false,
+    "A22": false
+   },
+   {
+    "A04": false,
+    "A22": false
+   },
+   {
+    "A04": false,
+    "A22": false
+   },
+   {
+    "A04": false,
+    "A22": false
+   },
+   {
+    "A04": false,
+    "A22": false
+   },
+   {
+    "A04": false,
+    "A22": false
+   }
+  ]
+ },
+ "C2-B": {
+  "aciertos_mu": 17,
+  "aciertos_bayes": 17,
+  "empate_en_corte": true,
+  "zona": [
+   {
+    "id": "A19",
+    "ruta": "EXANI",
+    "theta": 0.099,
+    "mu": 0.329,
+    "lugar_compartido": 14,
+    "P_beca": 0.824,
+    "entrevista": -0.81,
+    "lugar_final_mu": 14,
+    "beca_mu": true,
+    "beca_bayes": true,
+    "beca_optima": true
+   },
+   {
+    "id": "A20",
+    "ruta": "EXANI",
+    "theta": 0.51,
+    "mu": 0.023,
+    "lugar_compartido": 15,
+    "P_beca": 0.589,
+    "entrevista": 0.72,
+    "lugar_final_mu": 15,
+    "beca_mu": true,
+    "beca_bayes": true,
+    "beca_optima": true
+   },
+   {
+    "id": "A09",
+    "ruta": "EXANI",
+    "theta": 0.536,
+    "mu": -0.052,
+    "lugar_compartido": 16,
+    "P_beca": 0.518,
+    "entrevista": -0.66,
+    "lugar_final_mu": 16,
+    "beca_mu": true,
+    "beca_bayes": true,
+    "beca_optima": true
+   },
+   {
+    "id": "A21",
+    "ruta": "EXANI",
+    "theta": -0.303,
+    "mu": -0.205,
+    "lugar_compartido": 17,
+    "P_beca": 0.379,
+    "entrevista": 0.04,
+    "lugar_final_mu": 17,
+    "beca_mu": true,
+    "beca_bayes": true,
+    "beca_optima": false
+   },
+   {
+    "id": "A04",
+    "ruta": "EXANI",
+    "theta": 0.452,
+    "mu": -0.218,
+    "lugar_compartido": 18,
+    "P_beca": 0.366,
+    "entrevista": -0.76,
+    "lugar_final_mu": 18,
+    "beca_mu": true,
+    "beca_bayes": true,
+    "beca_optima": true
+   },
+   {
+    "id": "A22",
+    "ruta": "EXANI",
+    "theta": -0.317,
+    "mu": -0.218,
+    "lugar_compartido": 18,
+    "P_beca": 0.366,
+    "entrevista": -0.82,
+    "lugar_final_mu": 19,
+    "beca_mu": false,
+    "beca_bayes": false,
+    "beca_optima": false
+   },
+   {
+    "id": "A05",
+    "ruta": "EXANI",
+    "theta": -0.08,
+    "mu": -0.27,
+    "lugar_compartido": 20,
+    "P_beca": 0.322,
+    "entrevista": 0.73,
+    "lugar_final_mu": 20,
+    "beca_mu": false,
+    "beca_bayes": false,
+    "beca_optima": true
+   },
+   {
+    "id": "A32",
+    "ruta": "GRE",
+    "theta": -0.29,
+    "mu": -0.337,
+    "lugar_compartido": 21,
+    "P_beca": 0.271,
+    "entrevista": -0.43,
+    "lugar_final_mu": 21,
+    "beca_mu": false,
+    "beca_bayes": false,
+    "beca_optima": false
+   },
+   {
+    "id": "A03",
+    "ruta": "EXANI",
+    "theta": -0.954,
+    "mu": -0.385,
+    "lugar_compartido": 22,
+    "P_beca": 0.234,
+    "entrevista": -0.12,
+    "lugar_final_mu": 22,
+    "beca_mu": false,
+    "beca_bayes": false,
+    "beca_optima": false
+   }
+  ],
+  "elo_10_corridas": [
+   {
+    "A04": false,
+    "A22": true
+   },
+   {
+    "A04": false,
+    "A22": true
+   },
+   {
+    "A04": false,
+    "A22": true
+   },
+   {
+    "A04": false,
+    "A22": true
+   },
+   {
+    "A04": false,
+    "A22": true
+   },
+   {
+    "A04": false,
+    "A22": true
+   },
+   {
+    "A04": false,
+    "A22": true
+   },
+   {
+    "A04": true,
+    "A22": false
+   },
+   {
+    "A04": true,
+    "A22": false
+   },
+   {
+    "A04": true,
+    "A22": false
+   }
+  ]
+ }
+}

@@ -1,0 +1,415 @@
+% Manuscrito anonimo para revision doble ciego. Compila con IEEEtran.cls si esta disponible (p. ej., Overleaf);
+% si no, usa una plantilla equivalente con el formato IEEE (dos columnas, Times 10 pt).
+\IfFileExists{IEEEtran.cls}
+  {\documentclass[journal,letterpaper]{IEEEtran}\newif\ifieee\ieeetrue}
+  {\documentclass[10pt,twocolumn,letterpaper]{article}\newif\ifieee\ieeefalse}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[provide=*]{babel}
+\babelprovide[import,main]{spanish}
+\usepackage{mathptmx}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage[hidelinks,pdfauthor={},pdfcreator={},pdfsubject={},pdfkeywords={},
+  pdftitle={Combinar rutas de ingreso con instrumentos distintos para asignar becas doctorales}]{hyperref}
+
+% Enlace al repositorio anonimo (reemplazar al crear el repositorio en Anonymous GitHub u OSF)
+\newcommand{\repourl}{\url{https://anonymous.4open.science/r/RUTAS-INGRESO}}
+
+\ifieee\else
+  \usepackage[letterpaper,top=0.75in,bottom=1in,left=0.625in,right=0.625in,columnsep=0.25in]{geometry}
+  \usepackage{titlesec}
+  \usepackage{caption}
+  \renewcommand\thesection{\Roman{section}}
+  \renewcommand\thesubsection{\Alph{subsection}}
+  \titleformat{\section}{\centering\normalsize\scshape}{\thesection.}{0.5em}{}
+  \titlespacing*{\section}{0pt}{1.4ex plus .3ex}{0.8ex}
+  \titleformat{\subsection}{\normalsize\itshape}{\thesubsection.}{0.5em}{}
+  \titlespacing*{\subsection}{0pt}{1.0ex plus .2ex}{0.4ex}
+  \captionsetup[table]{labelsep=newline,font={footnotesize,sc},justification=centering,skip=3pt}
+  \captionsetup[figure]{labelsep=period,font=footnotesize,justification=justified,singlelinecheck=true,skip=3pt}
+  \renewcommand\thetable{\Roman{table}}
+  \makeatletter
+  \renewcommand\@maketitle{\begin{center}{\fontsize{22}{26}\selectfont\@title\par}\vskip 1.1em
+    {\normalsize\@author\par}\end{center}\vskip 1.2em}
+  \makeatother
+  \newcommand\IEEEauthorblockN[1]{{\large #1}\\}
+  \newcommand\IEEEauthorblockA[1]{{\itshape #1}}
+  \renewenvironment{abstract}{\small\bfseries\noindent\textit{Resumen}---\ignorespaces}{\par\vskip 0.6ex}
+  \newenvironment{IEEEkeywords}{\small\bfseries\noindent\textit{Palabras clave}---\ignorespaces}{\par\vskip 0.8ex}
+  \setlength{\parindent}{1em}
+\fi
+\setlength{\tabcolsep}{4pt}
+
+\begin{document}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\figurename}{Fig.}
+\renewcommand{\refname}{Referencias}
+
+\title{C\'omo combinar rutas de ingreso con instrumentos distintos para asignar becas doctorales: comparaci\'on de m\'etodos por simulaci\'on}
+
+\author{\IEEEauthorblockN{Autor(es) an\'onimo(s)}
+\IEEEauthorblockA{Manuscrito en revisi\'on; la identidad y la afiliaci\'on se omiten}}
+
+\maketitle
+
+\begin{abstract}
+Cuando un posgrado admite por varias rutas, cada aspirante presenta un instrumento distinto y la asignaci\'on de becas exige ponerlos en una sola escala. Se compararon seis m\'etodos en un caso de 41 aspirantes (29 por EXANI-III, 6 por GRE y 6 por art\'iculos JCR con examen presencial) y 18 becas: normalizaci\'on m\'inimo--m\'aximo; puntuaci\'on $z$ equiparada; media posterior de la habilidad ($\mu$); probabilidad bayesiana de beca; un sistema ELO de partidas estoc\'asticas; y un dise\~no con examen com\'un como ancla. En 1000 cohortes simuladas, la normalizaci\'on m\'inimo--m\'aximo acert\'o entre 0.23 y 0.32 becas menos que el orden por $\mu$ ($p<0.001$) y sobrerrepresent\'o a la ruta GRE. El orden por $\mu$, la probabilidad bayesiana y el ELO no difirieron en aciertos, pero el ELO no es determinista (con los mismos datos cambi\'o la selecci\'on en el 49\,\% de las cohortes) y su probabilidad de beca est\'a mal calibrada. Los resultados fueron robustos al error en la validez estimada de cada ruta y al tama\~no de la poblaci\'on de referencia. Cuando las rutas difieren en habilidad media, todo m\'etodo que equipara cada ruta por separado reparte mal las becas; solo el examen com\'un como ancla sigui\'o al selector perfecto y gan\'o hasta 1.65 aciertos. Se propone el orden por $\mu$ con empates deterministas y, donde sea posible, un examen com\'un para todas las rutas.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Admisi\'on al posgrado, equiparaci\'on de puntuaciones, dise\~no NEAT, estimaci\'on bayesiana, sistema ELO, EXANI-III, GRE, simulaci\'on Monte Carlo.
+\end{IEEEkeywords}
+
+\section{Introducci\'on}
+
+Los posgrados aceptan varias v\'ias de ingreso para no excluir perfiles distintos: el egresado de una universidad nacional presenta el EXANI-III, que se reporta de 700 a 1300 puntos \cite{ceneval}; el aspirante extranjero presenta el GRE, de 130 a 170 por secci\'on \cite{ets}; y quien ya investiga acredita art\'iculos en revistas del Journal Citation Reports (JCR), cuyo cuartil indica la posici\'on de la revista en su categor\'ia \cite{jcr}. El costo de esa flexibilidad aparece al asignar recursos limitados, porque hay que comparar a personas que no presentaron la misma prueba.
+
+La soluci\'on habitual es llevar cada escala a 0--1 con su rango aprobatorio. Ese procedimiento hace depender el orden de d\'onde cae cada rango: un aspirante GRE promedio (156) queda en 0.65 y uno EXANI-III promedio (1060) en 0.60 sin que eso refleje habilidad alguna. Una versi\'on anterior de este trabajo propuso un sistema ELO como alternativa. Este art\'iculo replantea la pregunta: \emph{qu\'e m\'etodo combina mejor rutas con instrumentos distintos}, y eval\'ua el ELO como una opci\'on m\'as.
+
+Las contribuciones son cuatro: 1) una comparaci\'on sistem\'atica de seis m\'etodos que a\'isla el aporte de cada paso (equiparar, contraer por validez, ordenar por probabilidad, torneo ELO, ancla com\'un), con intervalos de confianza y pruebas pareadas; 2) un an\'alisis de sensibilidad amplio sobre los supuestos que m\'as pesan en la pr\'actica; 3) un dise\~no con examen com\'un que corrige diferencias reales entre rutas; y 4) reglas operativas: empates deterministas y un procedimiento para estimar la validez de cada ruta con datos del propio programa.
+
+\section{Trabajo relacionado}
+
+La equiparaci\'on de puntuaciones entre instrumentos est\'a sistematizada en \cite{kolen}. El m\'etodo equipercentil con dise\~no de grupos aleatorios supone que los grupos que presentan cada instrumento tienen la misma distribuci\'on de habilidad; cuando no es as\'i, se recurre a un dise\~no con ancla com\'un (NEAT, \emph{non-equivalent groups with anchor test}) \cite{kolen}. Dorans y Holland \cite{dorans} mostraron que un v\'inculo entre escalas solo es equiparaci\'on si es invariante entre subpoblaciones. La estimaci\'on de la puntuaci\'on verdadera por regresi\'on hacia la media se remonta a Kelley \cite{kelley}, y la teor\'ia de decisiones de selecci\'on, a Cronbach y Gleser \cite{cronbach}.
+
+Para estimar la validez de un instrumento con datos de admitidos hay que corregir la restricci\'on de rango. Thorndike \cite{thorndike} propuso las correcciones cl\'asicas; su Caso II, para restricci\'on directa, es el m\'as usado, y Hunter, Schmidt y Le \cite{hunter} mostraron que aplicarlo cuando la restricci\'on es indirecta subestima la validez. La validez predictiva del GRE en posgrado est\'a documentada en \cite{kuncel}.
+
+El sistema ELO naci\'o para el ajedrez \cite{elo} y es una versi\'on secuencial del modelo de comparaciones por pares de Bradley y Terry \cite{bt}; Glickman \cite{glickman} y Aldous \cite{aldous} estudiaron sus propiedades. En educaci\'on se usa para estimar la habilidad de estudiantes en sistemas adaptativos \cite{pelanek}, y la comparaci\'on por pares se emplea para ordenar trabajos \cite{pollitt}. La ley de juicio comparativo de Thurstone \cite{thurstone} es la base de las partidas estoc\'asticas evaluadas aqu\'i. Para el cr\'edito de autor\'ia se usa la asignaci\'on arm\'onica \cite{hagen}, y la Declaraci\'on de San Francisco \cite{dora} advierte contra el uso de m\'etricas de revista para evaluar personas.
+
+\section{Modelo y m\'etodos}
+
+\subsection{Caso y simulaci\'on}
+
+Cada convocatoria tiene 41 aspirantes (29 por EXANI-III, 6 por GRE y 6 por JCR) y 18 becas. Cada aspirante tiene una habilidad verdadera $\theta\sim N(\delta_g,1)$, donde $\delta_g$ es la diferencia de medias de su ruta $g$ respecto a la ruta EXANI-III ($\delta=0$ en el escenario base). Sus puntajes se generan a partir de $\theta$ m\'as ruido (Tabla~\ref{tab:sim}). Los aspirantes JCR deben aprobar un examen presencial (calificaci\'on $\geq 6$); en el dise\~no con ancla, ese examen lo presentan todas las rutas. Un criterio de desempate fijado de antemano (por ejemplo, una entrevista) se modela como $0.5\theta+0.87\varepsilon$.
+
+\begin{table*}[!t]
+\caption{Modelos de simulaci\'on (escenario base: $\delta=0$, $\rho_q=0.5$, $\rho_e=0.8$)}
+\label{tab:sim}
+\centering
+\footnotesize
+\begin{tabular}{@{}l p{9.4cm} p{4.4cm}@{}}
+\toprule
+Variable & Modelo & Par\'ametro que se barre \\
+\midrule
+Habilidad & $\theta\sim N(\delta_g, 1)$; $\delta_{\mathrm{EXANI}}=0$, $\delta_{\mathrm{GRE}}=\delta_{\mathrm{JCR}}=\delta$ & $\delta$ de $-1$ a $+1$ DE \\
+EXANI-III & $1060 + 70(0.9\theta + 0.436\varepsilon)$, redondeado y acotado a $[700, 1300]$ & --- \\
+GRE (una secci\'on) & $156 + 8(0.9\theta + 0.436\varepsilon)$, redondeado y acotado a $[130, 170]$ & --- \\
+Art\'iculos JCR & $1 + \mathrm{Poisson}(e^{0.1 + 0.5\theta})$, m\'aximo 8 & --- \\
+Calidad de cada art\'iculo & Cuartil: latente $\rho_q\theta+\sqrt{1-\rho_q^2}\,\varepsilon$ cortada en cuartos; primer autor con probabilidad $\mathrm{logist}(-0.2+1.6\rho_q\theta)$; 1 a 6 autores & $\rho_q$ de 0 a 0.5 \\
+Examen presencial & $7.4 + 1.4(\rho_e\theta + \sqrt{1-\rho_e^2}\,\varepsilon)$, acotado a $[0, 10]$, un decimal; aprueba con $\geq 6$ & $\rho_e$ de 0.5 a 0.8 \\
+Desempate & $0.5\theta + 0.87\varepsilon$ (entrevista o evaluaci\'on del proyecto) & --- \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Se cruzan dos formas de evaluar los art\'iculos con dos usos del examen presencial. En el Caso 1 (C1) cuenta el n\'umero de art\'iculos; en el Caso 2 (C2), un cr\'edito que multiplica el peso del cuartil, $w_Q=(1,0.75,0.5,0.25)$ para Q1--Q4, por el cr\'edito arm\'onico de la posici\'on $p_a$ entre $n_a$ autores \cite{hagen}:
+\begin{equation}
+P_i = \sum_{a} w_Q(q_a)\,\frac{1/p_a}{\sum_{k=1}^{n_a} 1/k}.
+\label{eq:credito}
+\end{equation}
+Con el Examen A, el examen solo es requisito; con el Examen B, adem\'as suma a la puntuaci\'on de la ruta.
+
+\subsection{Equiparaci\'on y media posterior de la habilidad}
+
+Cada puntaje $x$ se convierte en su rango percentil dentro de una poblaci\'on hist\'orica de aspirantes de su misma ruta y despu\'es en una puntuaci\'on normal:
+\begin{equation}
+z = \Phi^{-1}\!\left(\frac{\#\{x_{\mathrm{ref}} < x\} + \tfrac{1}{2}\#\{x_{\mathrm{ref}} = x\}}{n_{\mathrm{ref}}}\right).
+\label{eq:eq}
+\end{equation}
+Con el Examen B, la puntuaci\'on JCR es la suma de las $z$ de art\'iculos y examen, equiparada de nuevo con~\eqref{eq:eq}.
+
+Si $\theta\sim N(0,1)$ dentro de la ruta y $z=r_g\theta+\sqrt{1-r_g^2}\,e$, con $r_g$ la validez de la ruta (correlaci\'on entre $z$ y $\theta$), la distribuci\'on posterior de la habilidad es exactamente
+\begin{equation}
+\theta \mid z \sim N\!\left(\mu,\ \sigma^2\right), \qquad \mu = r_g z,\quad \sigma^2 = 1 - r_g^2,
+\label{eq:post}
+\end{equation}
+que es la estimaci\'on de Kelley \cite{kelley} de la puntuaci\'on verdadera. La Tabla~\ref{tab:validez} muestra $r_g$ en la poblaci\'on simulada.
+
+\begin{table}[!t]
+\caption{Validez de cada ruta en la poblaci\'on simulada}
+\label{tab:validez}
+\centering
+\footnotesize
+\begin{tabular}{@{}lc@{}}
+\toprule
+Ruta y escenario & $r_g$ \\
+\midrule
+EXANI-III & 0.90 \\
+GRE & 0.90 \\
+JCR, conteo de art\'iculos (C1-A) & 0.48 \\
+JCR, art\'iculos ponderados (C2-A) & 0.65 \\
+JCR, conteo + examen (C1-B) & 0.78 \\
+JCR, ponderado + examen (C2-B) & 0.83 \\
+Examen presencial como ancla & 0.80 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{M\'etodos comparados}
+
+Los seis m\'etodos usan los mismos datos y se distinguen por un paso cada uno:
+\begin{enumerate}
+\item[(a)] \emph{M\'inimo--m\'aximo}: EXANI-III $(x-700)/600$, GRE $(x-130)/40$, art\'iculos entre el m\'aximo de la cohorte y, con el Examen B, promediados con $(x_{\mathrm{examen}}-6)/4$.
+\item[(b)] \emph{$z$ sin contracci\'on}: orden por la $z$ equiparada de~\eqref{eq:eq}.
+\item[(c)] \emph{Orden por $\mu$}: equiparaci\'on m\'as contracci\'on~\eqref{eq:post}.
+\item[(d)] \emph{$P(\text{beca})$ bayesiana}: en cada una de 2000 r\'eplicas se sortea $\theta_i\sim N(\mu_i,\sigma_i^2)$ una sola vez por aspirante y se cuenta qui\'en queda entre los 18 primeros. Ordenar por esa probabilidad maximiza el n\'umero esperado de aciertos.
+\item[(e)] \emph{ELO}: el m\'etodo de la versi\'on anterior. En cada partida gana quien tiene la mayor actuaci\'on $\mu_i+\sigma_i\varepsilon_i$ \cite{thurstone}, y los ratings se actualizan con la regla de Elo ($K=32$, rating inicial 1500) \cite{elo}; un torneo son las 820 partidas de todos contra todos en orden aleatorio, y se promedian 20 torneos.
+\item[(f)] \emph{Ancla com\'un (NEAT)}: todos presentan el examen presencial (secci\'on~\ref{sec:ancla}).
+\end{enumerate}
+
+\subsection{Empates deterministas}
+
+En (a)--(d) y (f), el mismo puntaje en la misma ruta produce la misma $\mu$, la misma $\sigma$ y la misma $P(\text{beca})$ (en (d), la probabilidad se promedia dentro de cada grupo de empate), por lo que ambos aspirantes reciben el mismo lugar. Si el empate cruza el corte, decide el criterio de desempate publicado. El ELO no tiene esta propiedad: el orden de las partidas y sus resultados son aleatorios.
+
+\subsection{Dise\~no experimental y an\'alisis}
+
+La comparaci\'on principal usa 1000 cohortes independientes. Para cada una se registran los \emph{aciertos} (becas que coinciden con un selector perfecto que conoce $\theta$) y las becas por ruta. Se reportan la media y su intervalo de confianza del 95\,\% (media $\pm 1.96$ error est\'andar) y, como todos los m\'etodos se aplican a las mismas cohortes, las diferencias pareadas con prueba $t$ pareada y prueba de rangos con signo de Wilcoxon. Los barridos de sensibilidad usan 500 cohortes por punto con n\'umeros aleatorios comunes. La poblaci\'on de referencia tiene 200\,000 aspirantes por ruta salvo en el barrido de su tama\~no.
+
+\section{Resultados}
+
+\subsection{Comparaci\'on principal}
+
+La Tabla~\ref{tab:aciertos} muestra los aciertos. La normalizaci\'on m\'inimo--m\'aximo acert\'o entre 0.23 y 0.32 becas menos que el orden por $\mu$ en los cuatro escenarios ($p<0.001$). Entre (b), (c), (d) y (e) las diferencias fueron de 0.05 aciertos o menos; solo dos fueron significativas, ambas en C1-A, el escenario con la ruta menos precisa: sin contracci\'on, $-0.03$, y con ELO, $-0.05$. La probabilidad bayesiana no super\'o al orden por $\mu$ en ning\'un escenario. El m\'etodo con ancla acert\'o entre 0.29 y 0.56 becas m\'as, pero con $\delta=0$ esa ventaja viene de que todos los aspirantes aportan una medici\'on adicional (el examen), no de la correcci\'on de medias (secci\'on~\ref{sec:ancla}).
+
+\begin{table*}[!t]
+\caption{Aciertos promedio en 1000 cohortes (de 18 becas), IC 95\,\% y diferencia pareada respecto al orden por $\mu$}
+\label{tab:aciertos}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l cc cc cc cc@{}}
+\toprule
+ & \multicolumn{2}{c}{C1-A} & \multicolumn{2}{c}{C1-B} & \multicolumn{2}{c}{C2-A} & \multicolumn{2}{c}{C2-B} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+M\'etodo & Aciertos [IC 95\,\%] & $\Delta\mu$ & Aciertos [IC 95\,\%] & $\Delta\mu$ & Aciertos [IC 95\,\%] & $\Delta\mu$ & Aciertos [IC 95\,\%] & $\Delta\mu$ \\
+\midrule
+(a) M\'inimo--m\'aximo & 14.29 [14.21, 14.36] & $-$0.24$^{***}$ & 14.52 [14.45, 14.60] & $-$0.23$^{***}$ & 14.41 [14.34, 14.48] & $-$0.27$^{***}$ & 14.52 [14.44, 14.59] & $-$0.32$^{***}$ \\
+(b) $z$ sin contracci\'on & 14.50 [14.42, 14.58] & $-$0.03$^{***}$ & 14.75 [14.67, 14.82] & $-$0.01 & 14.69 [14.61, 14.76] & +0.01 & 14.83 [14.76, 14.91] & $-$0.01 \\
+(c) Orden por $\mu$ & 14.53 [14.45, 14.60] & --- & 14.75 [14.68, 14.83] & --- & 14.68 [14.61, 14.76] & --- & 14.84 [14.76, 14.91] & --- \\
+(d) $P(\text{beca})$ bayesiana & 14.53 [14.45, 14.61] & 0.00 & 14.75 [14.67, 14.82] & $-$0.01 & 14.69 [14.61, 14.77] & +0.01 & 14.83 [14.76, 14.91] & 0.00 \\
+(e) ELO & 14.48 [14.40, 14.56] & $-$0.05$^{**}$ & 14.74 [14.67, 14.81] & $-$0.01 & 14.67 [14.60, 14.75] & $-$0.01 & 14.84 [14.77, 14.91] & 0.00 \\
+(f) Ancla com\'un (NEAT)$^\dagger$ & 15.09 [15.02, 15.16] & +0.56$^{***}$ & 15.08 [15.01, 15.15] & +0.33$^{***}$ & 15.14 [15.07, 15.21] & +0.46$^{***}$ & 15.12 [15.05, 15.20] & +0.29$^{***}$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\parbox{\textwidth}{\scriptsize $\Delta\mu$: diferencia pareada con el m\'etodo (c). Prueba $t$ pareada: $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$. $^\dagger$Requiere que todas las rutas presenten el examen presencial; con $\delta=0$ su ventaja proviene de esa medici\'on adicional.}
+\end{table*}
+
+La Tabla~\ref{tab:becas} muestra el reparto por ruta. La normalizaci\'on dio a la ruta GRE entre 3.26 y 3.36 becas por cohorte cuando le corresponden 2.59, y a la ruta JCR, en los escenarios con examen, entre 1.49 y 1.77 cuando le corresponden 2.66. Con el Examen A, los m\'etodos con contracci\'on dan a la ruta JCR menos becas que el selector perfecto (2.23 frente a 2.66 en C1-A). No es un sesgo: con una se\~nal d\'ebil ($r=0.48$), el selector que maximiza los aciertos debe ser m\'as conservador con esa ruta. Sin contracci\'on, la ruta JCR recibe m\'as becas (2.34), pero se aciertan menos.
+
+\begin{table*}[!t]
+\caption{Becas por cohorte de las rutas GRE y JCR (promedio de 1000 cohortes)}
+\label{tab:becas}
+\centering
+\footnotesize
+\begin{tabular}{@{}l cc cc cc cc@{}}
+\toprule
+ & \multicolumn{2}{c}{C1-A} & \multicolumn{2}{c}{C1-B} & \multicolumn{2}{c}{C2-A} & \multicolumn{2}{c}{C2-B} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+M\'etodo & GRE & JCR & GRE & JCR & GRE & JCR & GRE & JCR \\
+\midrule
+(a) M\'inimo--m\'aximo & 3.26 & 2.42 & 3.33 & 1.77 & 3.34 & 1.74 & 3.36 & 1.49 \\
+(b) $z$ sin contracci\'on & 2.67 & 2.34 & 2.60 & 2.66 & 2.62 & 2.57 & 2.59 & 2.68 \\
+(c) Orden por $\mu$ & 2.69 & 2.23 & 2.61 & 2.62 & 2.64 & 2.47 & 2.60 & 2.65 \\
+(d) $P(\text{beca})$ bayesiana & 2.68 & 2.21 & 2.61 & 2.65 & 2.63 & 2.49 & 2.60 & 2.67 \\
+(e) ELO & 2.68 & 2.19 & 2.62 & 2.59 & 2.65 & 2.41 & 2.60 & 2.64 \\
+(f) Ancla com\'un (NEAT)$^\dagger$ & 2.59 & 2.67 & 2.59 & 2.67 & 2.60 & 2.66 & 2.60 & 2.66 \\
+\midrule
+Selector perfecto & 2.59 & 2.66 & 2.59 & 2.66 & 2.59 & 2.66 & 2.59 & 2.66 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Diagn\'ostico del ELO}
+
+El ELO reproduce casi el orden por $\mu$ (Tabla~\ref{tab:elo}: $\tau$ de Kendall medio de 0.96 a 0.97), pero tiene tres defectos. Primero, \emph{contrae dos veces} las rutas imprecisas. En cada partida, $P(i\ \text{gana a}\ j)=\Phi\big((\mu_i-\mu_j)/\sqrt{\sigma_i^2+\sigma_j^2}\big)$ depende de $\sigma$: con $\mu=1$ frente a un rival de $\mu=0$ y $\sigma=0.44$, un aspirante EXANI-III ($\sigma=0.44$) gana con probabilidad 0.95 y uno JCR por conteo ($\sigma=0.88$) con 0.85, de modo que la segunda contracci\'on se suma a la de~\eqref{eq:post}. El efecto en becas es peque\~no: el ELO dio a la ruta JCR entre 0.01 y 0.06 becas menos que el orden por $\mu$.
+
+\begin{table}[!t]
+\caption{Diagn\'ostico del ELO frente al orden por $\mu$ (1000 cohortes)}
+\label{tab:elo}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l c cc cc c@{}}
+\toprule
+ & & \multicolumn{2}{c}{Brier de $P$(beca)} & \multicolumn{2}{c}{Becas JCR} & Empates \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Esc. & $\tau$(ELO, $\mu$) & Bayes & ELO & ELO & $\mu$ & en corte (\%) \\
+\midrule
+C1-A & 0.961 & 0.117 & 0.136 & 2.19 & 2.23 & 16.4 \\
+C1-B & 0.969 & 0.110 & 0.127 & 2.59 & 2.62 & 6.5 \\
+C2-A & 0.965 & 0.112 & 0.130 & 2.41 & 2.47 & 7.7 \\
+C2-B & 0.970 & 0.107 & 0.124 & 2.64 & 2.65 & 7.1 \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\parbox{\columnwidth}{\scriptsize Empates en corte: cohortes en que, con el orden por $\mu$, los lugares 18 y 19 tienen la misma puntuaci\'on y decide el criterio de desempate.}
+\end{table}
+
+Segundo, su $P(\text{beca})$ \emph{no es la probabilidad de que $\theta$ est\'e entre las 18 mayores}, porque el ruido se sortea por partida y no por aspirante. La Fig.~\ref{fig:cal} lo muestra: los aspirantes a quienes el ELO asigna 0.99 obtienen beca con el selector perfecto el 89\,\% de las veces, y a los que asigna cerca de 0, el 8\,\%. La $P(\text{beca})$ bayesiana est\'a calibrada y tiene menor error de Brier en los cuatro escenarios.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_calibracion.pdf}
+\caption{Calibraci\'on de la probabilidad de beca en C2-B (1000 cohortes, agrupada en deciles). La probabilidad bayesiana coincide con la frecuencia observada; la del ELO es demasiado extrema.}
+\label{fig:cal}
+\end{figure}
+
+Tercero, \emph{no es determinista}. Al repetir el ELO sobre las mismas 1000 cohortes de C2-B con otra semilla, la selecci\'on cambi\'o en el 49\,\% de ellas (0.53 becas en promedio). Con 1000 torneos por corrida el problema persiste: en la cohorte de estudio, diez corridas con semillas distintas dieron la beca a A22 en siete y a A04 en tres, aunque ambos tienen el mismo puntaje en la misma ruta (Tabla~\ref{tab:cohorte}).
+
+\subsection{Cohorte de estudio}
+
+En la cohorte de estudio (la misma de la versi\'on anterior), los aspirantes A04 y A22 obtuvieron 1043 en el EXANI-III. Con el orden por $\mu$ comparten el lugar 18 y la misma $P(\text{beca})$ (0.366), y la beca la decide el criterio de desempate publicado (Tabla~\ref{tab:cohorte}). En C2-B, los m\'etodos (c) y (d) aciertan 17 de las 18 becas.
+
+\begin{table*}[!t]
+\caption{Cohorte de estudio, escenario C2-B: zona del corte con el orden por $\mu$}
+\label{tab:cohorte}
+\centering
+\footnotesize
+\begin{tabular}{@{}l l c c c c c c c c@{}}
+\toprule
+Asp. & Ruta & $\mu$ & Lugar compartido & $P(\text{beca})$ & Desempate & Lugar final & Beca & Beca \'optima & $\theta$ \\
+\midrule
+A19 & EXANI-III & 0.329 & 14 & 0.824 & $-$0.81 & 14 & S\'i & S\'i & 0.10 \\
+A20 & EXANI-III & 0.023 & 15 & 0.589 & 0.72 & 15 & S\'i & S\'i & 0.51 \\
+A09 & EXANI-III & $-$0.052 & 16 & 0.518 & $-$0.66 & 16 & S\'i & S\'i & 0.54 \\
+A21 & EXANI-III & $-$0.205 & 17 & 0.379 & 0.04 & 17 & S\'i & No & $-$0.30 \\
+A04 & EXANI-III & $-$0.218 & 18 & 0.366 & $-$0.76 & 18 & S\'i & S\'i & 0.45 \\
+A22 & EXANI-III & $-$0.218 & 18 & 0.366 & $-$0.82 & 19 & No & No & $-$0.32 \\
+A05 & EXANI-III & $-$0.270 & 20 & 0.322 & 0.73 & 20 & No & S\'i & $-$0.08 \\
+A32 & GRE & $-$0.337 & 21 & 0.271 & $-$0.43 & 21 & No & No & $-$0.29 \\
+A03 & EXANI-III & $-$0.385 & 22 & 0.234 & $-$0.12 & 22 & No & No & $-$0.95 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{An\'alisis de sensibilidad}
+
+\subsection{Rutas con habilidad distinta}
+
+La simulaci\'on base supone que las tres rutas tienen la misma distribuci\'on de $\theta$, que es el supuesto de la equiparaci\'on por grupos aleatorios, de modo que el buen reparto entre rutas de la Tabla~\ref{tab:becas} es, en parte, una consecuencia del dise\~no. La Fig.~\ref{fig:delta} levanta ese supuesto. Con $\delta$ de $-1$ a $+1$ DE, el selector perfecto da a la ruta JCR de 1.09 a 4.29 becas, pero los m\'etodos que equiparan cada ruta por separado le dan siempre entre 2.4 y 2.7, porque asumen que su media es la del resto. Con el orden por $\mu$, los aciertos caen de 14.98 con $\delta=0$ a 13.84 con $\delta=+1$. La normalizaci\'on m\'inimo--m\'aximo no es una salida: supera al orden por $\mu$ con $\delta\leq-0.5$ y con $\delta=+1$, pero por accidente, porque su reparto depende de d\'onde caen los rangos y no de $\delta$ (con $\delta=+1$ da a la ruta GRE 4.96 becas cuando le corresponden 4.21, y a la ruta JCR 2.24 cuando le corresponden 4.29).
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig_delta.pdf}
+\caption{Sensibilidad a la diferencia de habilidad media entre rutas (C2-B, 500 cohortes por punto; bandas: IC 95\,\% de la media). (a) Aciertos. (b) Becas de la ruta JCR; la l\'inea roja es el selector perfecto.}
+\label{fig:delta}
+\end{figure*}
+
+\subsection{Validez estimada con pocos casos}
+
+En la pr\'actica, $r_g$ se estima con pocos casos y solo con admitidos. La Fig.~\ref{fig:r} reemplaza la validez verdadera por una estimada con 15 a 200 casos de tres formas: con todos los aspirantes, solo con admitidos, y con admitidos y la correcci\'on de Thorndike (Caso II) \cite{thorndike}. Sin corregir, la restricci\'on de rango subestim\'o la validez (EXANI-III: 0.76 en lugar de 0.90; JCR en C2-B: 0.69 en lugar de 0.83), y la correcci\'on la recuper\'o. Con los conteos de art\'iculos (C1-A), que son discretos, la correcci\'on sobrecorrigi\'o (0.58 en lugar de 0.48). Aun as\'i, los aciertos variaron menos de 0.05 respecto a usar la validez verdadera en ambos escenarios: lo que importa para ordenar es la validez relativa entre rutas, y los errores tienden a ir en la misma direcci\'on.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig_r.pdf}
+\caption{Sensibilidad al error en la validez estimada de cada ruta, con el m\'etodo (d) (500 cohortes por punto; bandas: IC 95\,\%). (a) Escenario C2-B. (b) Escenario C1-A, con la ruta JCR menos precisa.}
+\label{fig:r}
+\end{figure*}
+
+\subsection{Referencia, calidad de los art\'iculos y examen presencial}
+
+La Fig.~\ref{fig:otros} resume los otros tres barridos; la Tabla~\ref{tab:pareadas} da las diferencias pareadas. El tama\~no de la poblaci\'on de referencia casi no import\'o: con 100 aspirantes por ruta los aciertos fueron 14.85 a 14.87, frente a 14.88 a 14.89 con 200\,000. Ponderar los art\'iculos por cuartil y autor\'ia (Caso 2) solo supera al conteo cuando la calidad se relaciona con la habilidad: con $\rho_q=0$ el Caso 2 perdi\'o 0.16 aciertos con el Examen A ($p<0.001$), y la ventaja solo fue significativa desde $\rho_q=0.4$ con el Examen B. Sumar el examen presencial (Examen B) solo ayuda si el examen es v\'alido: con $\rho_e=0.5$ no hubo diferencia, y con $\rho_e=0.8$ la ganancia fue de 0.20 aciertos. El ancla com\'un exige m\'as: solo super\'o al Examen B con $\rho_e=0.8$ ($+0.26$), y con $\rho_e=0.5$ fue peor ($-0.11$, $p=0.006$).
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig_otros.pdf}
+\caption{Otros barridos (500 cohortes por punto; bandas: IC 95\,\% de la media; las comparaciones entre l\'ineas son pareadas y m\'as precisas que lo que sugieren las bandas, ver Tabla~\ref{tab:pareadas}). (a) Tama\~no de la poblaci\'on de referencia por ruta (C2-B). (b) Relaci\'on entre la calidad de los art\'iculos y $\theta$, m\'etodo (d). (c) Correlaci\'on entre el examen presencial y $\theta$, m\'etodo (d) y ancla com\'un.}
+\label{fig:otros}
+\end{figure*}
+
+\begin{table}[!t]
+\caption{Diferencias pareadas de aciertos en los barridos (500 cohortes)}
+\label{tab:pareadas}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+Contraste & Par\'ametro & Diferencia [IC 95\,\%] & $p$ \\
+\midrule
+C2-A $-$ C1-A & $\rho_q=0$ & $-0.16$ [$-0.22$, $-0.09$] & $<0.001$ \\
+ & $\rho_q=0.5$ & $+0.12$ [$+0.06$, $+0.19$] & $<0.001$ \\
+C2-B $-$ C1-B & $\rho_q=0$ & $-0.04$ [$-0.10$, $+0.01$] & 0.12 \\
+ & $\rho_q=0.4$ & $+0.06$ [$+0.01$, $+0.11$] & 0.02 \\
+ & $\rho_q=0.5$ & $+0.09$ [$+0.04$, $+0.14$] & $<0.001$ \\
+Examen B $-$ A & $\rho_e=0.5$ & $+0.01$ [$-0.04$, $+0.06$] & 0.72 \\
+ & $\rho_e=0.8$ & $+0.20$ [$+0.14$, $+0.25$] & $<0.001$ \\
+Ancla $-$ Examen B & $\rho_e=0.5$ & $-0.11$ [$-0.19$, $-0.04$] & 0.006 \\
+ & $\rho_e=0.8$ & $+0.26$ [$+0.18$, $+0.34$] & $<0.001$ \\
+Ancla $-$ $\mu$ & $\delta=0$ & $+0.27$ [$+0.20$, $+0.35$] & $<0.001$ \\
+ & $\delta=+0.5$ & $+0.62$ [$+0.52$, $+0.72$] & $<0.001$ \\
+ & $\delta=+1$ & $+1.65$ [$+1.53$, $+1.77$] & $<0.001$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\parbox{\columnwidth}{\scriptsize $p$: prueba de rangos con signo de Wilcoxon.}
+\end{table}
+
+\section{Un ancla com\'un para rutas distintas}
+\label{sec:ancla}
+
+Para corregir diferencias reales entre rutas hace falta una medida com\'un. Se propone aplicar el examen presencial a todas las rutas y usarlo como ancla, en la l\'inea del dise\~no NEAT \cite{kolen}. El ancla $a$ se estandariza en la ruta EXANI-III, que fija la escala ($m_{\mathrm{EXANI}}=0$). Con su validez $r_A$, la media de la ruta $g$ se estima con las generaciones anteriores como $\hat m_g=\bar a_g/r_A$. Con una distribuci\'on previa $\theta\sim N(\hat m_g,1)$ y dos mediciones independientes, la puntuaci\'on $z$ de la ruta (equiparada dentro de ella) y el ancla, la media posterior es
+\begin{equation}
+\mu_i=\frac{\hat m_g+\pi_1\left(\hat m_g+z_i/r_g\right)+\pi_2\,a_i/r_A}{1+\pi_1+\pi_2},
+\label{eq:ancla}
+\end{equation}
+donde $\pi_1=r_g^2/(1-r_g^2)$ y $\pi_2=r_A^2/(1-r_A^2)$ son las precisiones de cada medici\'on y $\sigma_i^2=1/(1+\pi_1+\pi_2)$. Las becas se asignan por $P(\text{beca})$ con esa posterior. En la simulaci\'on, $\hat m_g$ se estim\'o con cinco generaciones (145 aspirantes EXANI-III y 30 por cada ruta minoritaria).
+
+La Fig.~\ref{fig:delta} separa los dos efectos del ancla. Aplicar el examen a todos sin corregir las medias (l\'inea discontinua azul) mejora los aciertos porque a\~nade informaci\'on, pero sigue repartiendo mal las becas cuando $\delta\neq0$. Con la correcci\'on~\eqref{eq:ancla}, el reparto sigui\'o al selector perfecto en todo el intervalo (de 0.88 a 4.41 becas JCR, frente a 1.09 a 4.29) y los aciertos se mantuvieron entre 15.25 y 15.57. El costo es peque\~no cuando no hay diferencias: con $\delta=0$, estimar $\hat m_g$ con 30 casos rest\'o 0.06 aciertos frente a no corregir. El ancla debe ser igual de v\'alida en todas las rutas y suficientemente v\'alida: en la Fig.~\ref{fig:otros}c solo compensa con una correlaci\'on con $\theta$ cercana a 0.8. Sin ancla, las diferencias entre rutas podr\'ian estimarse con el desempe\~no posterior de los admitidos, pero esa estimaci\'on queda confundida con la propia regla de admisi\'on; puede servir de complemento cuando haya datos reales.
+
+\section{C\'omo estimar la validez en la pr\'actica}
+
+La validez $r_g$ se estima con el desempe\~no posterior de generaciones anteriores. Hay que decidir tres cosas. Primero, el criterio: el promedio del primer a\~no, el examen predoctoral o la graduaci\'on en tiempo. Como el criterio tambi\'en tiene error, la correlaci\'on observada debe corregirse por su confiabilidad. Segundo, la restricci\'on de rango: solo se observa a los admitidos. Si la admisi\'on dentro de la ruta depende de su propio puntaje, la restricci\'on es directa y corresponde el Caso II de Thorndike \cite{thorndike}. Si depende tambi\'en de otras informaciones (entrevista, ancla), es indirecta y el Caso II subestima la validez \cite{hunter}. Tercero, el tama\~no de muestra: con 6 aspirantes por ruta minoritaria al a\~no, cinco generaciones dan unos 30 casos, con un error est\'andar de $r$ de 0.04 a 0.14. La Fig.~\ref{fig:r} indica que ese error casi no afecta el orden; mientras no haya datos, la validez puede fijarse por acuerdo de la comisi\'on, apoyada en estudios publicados como \cite{kuncel}.
+
+\section{Discusi\'on y limitaciones}
+
+La comparaci\'on deja tres conclusiones. La primera es que normalizar por el rango aprobatorio es peor que equiparar, en aciertos y en equidad entre rutas. La segunda es que, una vez equiparadas las escalas y contra\'idas por su validez, el orden por $\mu$ es suficiente: la probabilidad bayesiana no lo mejor\'o, y el ELO tampoco, con el costo adicional de no ser determinista y de anunciar probabilidades mal calibradas. Con datos est\'aticos, un modelo de Bradley--Terry o de Thurstone ajustado por m\'axima verosimilitud tambi\'en evitar\'ia la dependencia del orden de las partidas \cite{bt}, \cite{glickman}, pero no a\~nadir\'ia nada al orden por $\mu$, que ya es la media posterior exacta bajo el modelo. La tercera es que el supuesto m\'as delicado es la igualdad de las rutas: cuando falla, solo una medida com\'un permite corregirlo.
+
+El estudio tiene cuatro limitaciones. Primera, los datos son simulados y los par\'ametros (relaci\'on calidad--habilidad, validez del examen) se eligieron; por eso se presentan barridos y no un solo valor. Segunda, el modelo supone normalidad y relaciones lineales; con conteos discretos, la correcci\'on de Thorndike sobrecorrigi\'o. Tercera, el ancla supone que el examen presencial mide lo mismo en todas las rutas, lo que deber\'ia verificarse con an\'alisis de funcionamiento diferencial. Cuarta, el cuartil describe a la revista y no al art\'iculo \cite{dora}; la sensibilidad a $\rho_q$ muestra que su utilidad depende de algo que el programa debe comprobar con sus propios datos. La validaci\'on con puntajes y desempe\~no de generaciones anteriores del programa es el siguiente paso.
+
+\section{Conclusiones}
+
+Para combinar rutas de ingreso con instrumentos distintos se recomienda: 1) convertir cada ruta a percentil con tablas publicadas antes de la convocatoria; 2) contraer por la validez de cada ruta y ordenar por $\mu$, con empates deterministas y un criterio de desempate publicado; 3) aplicar un examen com\'un a todas las rutas para usarlo como ancla y estimar las diferencias entre ellas; y 4) guardar desde ahora los puntajes y el desempe\~no posterior de cada generaci\'on para estimar la validez de cada ruta. El ELO con partidas aleatorias no se recomienda para una convocatoria: no mejora el orden por $\mu$ y puede dar resultados distintos con los mismos datos.
+
+\section*{Disponibilidad de c\'odigo y datos}
+
+El c\'odigo de la simulaci\'on, los resultados y la cohorte de estudio est\'an en un repositorio an\'onimo para la revisi\'on: \repourl. Todos los resultados se reproducen con la semilla 2026.
+
+\appendix
+\section*{Ap\'endice: distribuci\'on posterior}
+
+Si $\theta\sim N(0,1)$ y $z=r\theta+\sqrt{1-r^2}\,e$ con $e\sim N(0,1)$ independiente, el par $(\theta,z)$ es normal bivariado con varianzas 1 y correlaci\'on $r$. Por lo tanto, $E[\theta\mid z]=rz$ y $\mathrm{Var}[\theta\mid z]=1-r^2$, que es~\eqref{eq:post}. La ecuaci\'on~\eqref{eq:ancla} resulta de combinar la distribuci\'on previa $N(\hat m_g,1)$ con dos mediciones independientes de $\theta$, $\hat m_g+z/r_g$ y $a/r_A$, con varianzas de error $(1-r_g^2)/r_g^2$ y $(1-r_A^2)/r_A^2$, ponderadas por su precisi\'on.
+
+\begin{thebibliography}{99}
+\footnotesize
+\bibitem{ceneval} Ceneval, ``Resultados del Examen Nacional de Ingreso al Posgrado (EXANI-III) 2018,'' 2018. [Online]. Available: \url{https://ceneval.edu.mx/wp-content/uploads/2021/07/EX-EXANI-III-Estadisticas-EXANI-III-2018.pdf}
+\bibitem{ets} Educational Testing Service, ``Getting your GRE General Test scores.'' [Online]. Available: \url{https://www.ets.org/gre/test-takers/general-test/scores/get-scores.html}
+\bibitem{jcr} Clarivate, ``JCR impact factor and ESI total citations rank.'' [Online]. Available: \url{https://jcr.help.clarivate.com/Content/journal-profile-rank.htm}
+\bibitem{kolen} M. J. Kolen and R. L. Brennan, \emph{Test Equating, Scaling, and Linking: Methods and Practices}, 3rd ed. New York, NY, USA: Springer, 2014, doi: 10.1007/978-1-4939-0317-7.
+\bibitem{dorans} N. J. Dorans and P. W. Holland, ``Population invariance and the equatability of tests: Basic theory and the linear case,'' \emph{J. Educ. Meas.}, vol.~37, no.~4, pp.~281--306, 2000.
+\bibitem{kelley} T. L. Kelley, \emph{Interpretation of Educational Measurements}. Yonkers-on-Hudson, NY, USA: World Book, 1927.
+\bibitem{cronbach} L. J. Cronbach and G. C. Gleser, \emph{Psychological Tests and Personnel Decisions}, 2nd ed. Urbana, IL, USA: Univ. Illinois Press, 1965.
+\bibitem{thorndike} R. L. Thorndike, \emph{Personnel Selection: Test and Measurement Techniques}. New York, NY, USA: Wiley, 1949.
+\bibitem{hunter} J. E. Hunter, F. L. Schmidt, and H. Le, ``Implications of direct and indirect range restriction for meta-analysis methods and findings,'' \emph{J. Appl. Psychol.}, vol.~91, no.~3, pp.~594--612, 2006, doi: 10.1037/0021-9010.91.3.594.
+\bibitem{kuncel} N. R. Kuncel, S. A. Hezlett, and D. S. Ones, ``A comprehensive meta-analysis of the predictive validity of the Graduate Record Examinations: Implications for graduate student selection and performance,'' \emph{Psychol. Bull.}, vol.~127, no.~1, pp.~162--181, 2001.
+\bibitem{elo} A. E. Elo, \emph{The Rating of Chessplayers, Past and Present}. New York, NY, USA: Arco, 1978.
+\bibitem{bt} R. A. Bradley and M. E. Terry, ``Rank analysis of incomplete block designs: I. The method of paired comparisons,'' \emph{Biometrika}, vol.~39, no.~3/4, pp.~324--345, 1952.
+\bibitem{glickman} M. E. Glickman, ``Parameter estimation in large dynamic paired comparison experiments,'' \emph{J. Roy. Statist. Soc. Ser. C}, vol.~48, no.~3, pp.~377--394, 1999, doi: 10.1111/1467-9876.00159.
+\bibitem{aldous} D. Aldous, ``Elo ratings and the sports model: A neglected topic in applied probability?'' \emph{Statist. Sci.}, vol.~32, no.~4, pp.~616--629, 2017, doi: 10.1214/17-STS628.
+\bibitem{pelanek} R. Pel\'anek, ``Applications of the Elo rating system in adaptive educational systems,'' \emph{Comput. Educ.}, vol.~98, pp.~169--179, 2016, doi: 10.1016/j.compedu.2016.03.017.
+\bibitem{pollitt} A. Pollitt, ``Comparative judgement for assessment,'' \emph{Int. J. Technol. Des. Educ.}, vol.~22, pp.~157--170, 2012.
+\bibitem{thurstone} L. L. Thurstone, ``A law of comparative judgment,'' \emph{Psychol. Rev.}, vol.~34, pp.~273--286, 1927.
+\bibitem{hagen} N. T. Hagen, ``Harmonic allocation of authorship credit: Source-level correction of bibliometric bias assures accurate publication and citation analysis,'' \emph{PLoS ONE}, vol.~3, no.~12, Art. no.~e4021, 2008, doi: 10.1371/journal.pone.0004021.
+\bibitem{dora} DORA, ``San Francisco Declaration on Research Assessment,'' 2013. [Online]. Available: \url{https://sfdora.org/read/}
+\end{thebibliography}
+
+\end{document}
