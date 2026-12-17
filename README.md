@@ -1,20 +1,21 @@
 # Combinar rutas de ingreso con instrumentos distintos: código y datos
 
-Material complementario del manuscrito *Cómo combinar rutas de ingreso con instrumentos distintos para asignar becas doctorales: comparación de métodos por simulación* (en revisión, doble ciego).
+Material complementario del artículo *Transparencia y equidad en la asignación algorítmica de becas de posgrado: cómo combinar rutas de ingreso con instrumentos distintos* (3er Congreso Internacional en Inteligencia Artificial y Educación, CIIAE, Tandil, Argentina).
+
+Autores: Jorge Alberto Pacheco Senard, Gerardo Acevedo Sánchez, Mailyn Moreno Espino, Oscar Camacho Nieto y Cornelio Yáñez Márquez.
 
 ## Qué hay aquí
 
 | Archivo | Qué hace | Produce |
 | --- | --- | --- |
-| `rutas.py` | Biblioteca: generación de aspirantes, equiparación equipercentil, validez por ruta, los seis métodos, empates deterministas, ELO y ancla común | — |
-| `comparacion.py` | Comparación principal: métodos (a)–(f) en C1/C2 × A/B, 1000 cohortes | `resultados/comparacion.json` (Tablas III–V, Fig. 1) |
-| `sensibilidad.py` | Barridos: diferencia de medias entre rutas, validez estimada (C2-B y C1-A), tamaño de la referencia, calidad de artículos, validez del examen | `resultados/sens_*.json` (Figs. 2–4) |
-| `dif_pareadas.py` | Diferencias pareadas e IC 95 % en los barridos | `resultados/diferencias_pareadas.json` (Tabla VII) |
-| `cohorte.py` | Cohorte de estudio: lugar compartido, desempate y caso A04/A22 | `resultados/cohorte*.{json,csv}` (Tabla VI) |
-| `figuras.py`, `tablas.py` | Figuras y tablas LaTeX a partir de los resultados | `figuras/`, `tablas/` |
+| `rutas.py` | Biblioteca: generación de aspirantes, equiparación equipercentil, validez por ruta, los métodos comparados, empates deterministas, ELO, ancla común, calibración e igualdad de oportunidades por ruta | — |
+| `comparacion.py` | Comparación principal: métodos (a)–(f) en C1/C2 × A/B, 1000 cohortes | `resultados/comparacion.json` (Tabla 2, Figura 1a) |
+| `sensibilidad.py` | Análisis de sensibilidad: diferencia de medias entre rutas, validez estimada (C2-B y C1-A), tamaño de la referencia, calidad de artículos, validez del examen | `resultados/sens_*.json` (Figuras 1b y 2) |
+| `dif_pareadas.py` | Diferencias pareadas e IC 95 % | `resultados/diferencias_pareadas.json` (Tabla 3) |
+| `cohorte.py` | Cohorte de estudio: lugar compartido, desempate y caso A04/A22 | `resultados/cohorte*.{json,csv}` |
+| `figuras.py` | Figuras 1 y 2 | `figuras/` |
 | `validacion_retrospectiva.py` | Aplica el método a datos reales de generaciones anteriores (ver abajo) | tablas de conversión, validez por ruta, resultado de una convocatoria |
 | `datos/cohorte_estudio.csv` | Los 41 aspirantes simulados de la cohorte de estudio, con su habilidad verdadera θ | — |
-| `manuscrito/` | Fuente LaTeX del manuscrito y sus figuras | — |
 
 ## Cómo reproducir
 
@@ -23,7 +24,12 @@ pip install -r requirements.txt
 ./ejecutar_todo.sh
 ```
 
-Todo usa la semilla 2026 y números aleatorios comunes entre métodos, así que los resultados se reproducen exactamente. La corrida completa tarda unos 2 minutos.
+Todo usa la semilla 2026. Cada propósito (escalas, validez, cohortes, medias del ancla, probabilidades de beca, ELO) tiene su propia semilla derivada (`flujo()` en `rutas.py`), y todos los análisis pasan por `preparar()` y `correr()`. Por eso:
+
+- todos los análisis usan las mismas 1000 cohortes, y el punto base de cada análisis de sensibilidad reproduce exactamente la Tabla 2;
+- las diferencias entre métodos y entre puntos de un barrido son pareadas (números aleatorios comunes).
+
+La corrida completa tarda unos 5 minutos.
 
 ## Métodos comparados
 
@@ -31,8 +37,11 @@ Todo usa la semilla 2026 y números aleatorios comunes entre métodos, así que 
 - **(b) z sin contracción**: puntuación z equiparada dentro de cada ruta.
 - **(c) Orden por μ**: media posterior de la habilidad, μ = r·z (propuesta).
 - **(d) P(beca) bayesiana**: θ ~ N(μ, σ²) sorteada una vez por aspirante en cada réplica.
-- **(e) ELO**: torneo con partidas estocásticas (versión anterior del estudio).
-- **(f) Ancla común (NEAT)**: examen presencial para todas las rutas, con corrección de las medias por ruta.
+- **(e) ELO**: torneo con partidas estocásticas.
+- **(f0) Examen común sin corrección**: el examen presencial se aplica a todas las rutas y entra como segunda medición, sin corregir las medias de las rutas.
+- **(f) Ancla común (NEAT)**: igual que (f0), con corrección de las medias de cada ruta estimadas con cinco generaciones anteriores.
+
+En la ruta JCR, (f0) y (f) usan solo los artículos como medición de la ruta y el examen entra una sola vez, como ancla, también en los escenarios con Examen B. Así se respeta el supuesto de errores independientes de la ecuación (3) del artículo.
 
 Empates: el mismo puntaje en la misma ruta recibe el mismo lugar; si el empate cruza el corte, decide un criterio publicado de antemano.
 
@@ -45,8 +54,8 @@ python3 validacion_retrospectiva.py --ejemplo                 # datos sintético
 python3 validacion_retrospectiva.py historia.csv convocatoria.csv --becas 18 --conf_criterio 0.8
 ```
 
-Con pocos admitidos por ruta, el intervalo de la validez es amplio (en el ejemplo, la ruta JCR con 30 casos va de −0.17 a 0.92). Por eso conviene acumular varias generaciones.
+Con pocos admitidos por ruta, el intervalo de la validez es amplio. Por eso conviene acumular varias generaciones.
 
 ## Licencia
 
-MIT.
+MIT (ver `LICENSE`).

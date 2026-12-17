@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# Reproduce todos los resultados, figuras y tablas del manuscrito (semilla 2026). Unos 2 minutos en una laptop.
+# Reproduce todos los resultados y figuras del articulo (semilla 2026). Unos 5 minutos en una laptop.
 set -e
-mkdir -p resultados figuras tablas
-python3 comparacion.py          # comparacion principal (Tablas III-V, Fig. 1)
-python3 sensibilidad.py delta r r_c1a ref calidad examen   # barridos (Figs. 2-4)
-python3 dif_pareadas.py         # diferencias pareadas de los barridos (Tabla VII)
-python3 cohorte.py              # cohorte de estudio (Tabla VI)
+mkdir -p resultados figuras
+python3 comparacion.py                                     # comparacion principal (Tabla 2, Figura 1a)
+python3 sensibilidad.py delta r r_c1a ref calidad examen   # analisis de sensibilidad (Figuras 1b y 2)
+python3 dif_pareadas.py                                    # diferencias pareadas (Tabla 3)
+python3 cohorte.py                                         # cohorte de estudio (caso A04/A22)
 python3 figuras.py
-python3 tablas.py

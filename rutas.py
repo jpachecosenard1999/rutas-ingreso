@@ -10,7 +10,10 @@ Metodos comparados (todos deterministas salvo el ELO):
   c  mu     : orden por mu = r z (media posterior de theta)
   d  bayes  : orden por P(beca) bayesiana; theta_i ~ N(mu_i, sigma_i^2) sorteada una vez por aspirante y replica
   e  elo    : ELO con partidas estocasticas (Thurstone), como en la version anterior
+  f0 examen comun sin correccion de medias (el examen entra como segunda medicion para todos)
   f  ancla  : examen presencial comun a todas las rutas como ancla (diseno NEAT), con correccion de medias por ruta
+En la ruta JCR, (f0) y (f) usan solo los articulos como medicion de la ruta: el examen entra una sola vez, como ancla.
+Todos los analisis usan preparar() y correr(): mismas cohortes y sorteos (semillas por proposito, ver flujo()).
 Empates: mismo puntaje en la misma ruta = mismo lugar; si el empate cruza el corte decide una entrevista fijada de antemano.
 """
 from dataclasses import dataclass, replace
@@ -227,7 +230,35 @@ def metricas(sel, top):
     for g in RUTAS:
         out[f"becas_{g}"] = sel[:, IDX[g]].sum(1)
         out[f"oraculo_{g}"] = top[:, IDX[g]].sum(1)
+        out[f"aciertos_{g}"] = (sel & top)[:, IDX[g]].sum(1)
     return out
+
+
+def tpr_ruta(mm):
+    """Igualdad de oportunidades: fraccion de los aspirantes del selector perfecto que obtienen beca, por ruta."""
+    return {g: float(mm[f"aciertos_{g}"].sum() / max(mm[f"oraculo_{g}"].sum(), 1)) for g in RUTAS}
+
+
+def calibracion(P, top, eleg, ruta=True):
+    """Curva de calibracion por deciles, Brier y, por ruta, P(beca) media anunciada frente a la tasa real."""
+    pp, y = P[eleg], top[eleg].astype(float)
+    bins = np.clip((pp * 10).astype(int), 0, 9)
+    out = {"brier": float(((pp - y) ** 2).mean()),
+           "curva": [[float(pp[bins == k].mean()), float(y[bins == k].mean()), int((bins == k).sum())] for k in range(10) if (bins == k).sum() > 0]}
+    if ruta:
+        rc = RCODE[None, :].repeat(P.shape[0], 0)[eleg]
+        out["por_ruta"] = {}
+        for k, g in enumerate(RUTAS):
+            pg, yg = pp[rc == k], y[rc == k]
+            bg = np.clip((pg * 5).astype(int), 0, 4)                 # quintiles de probabilidad dentro de la ruta
+            out["por_ruta"][g] = {"p_media": float(pg.mean()), "tasa_real": float(yg.mean()), "brier": float(((pg - yg) ** 2).mean()),
+                                  "curva": [[float(pg[bg == j].mean()), float(yg[bg == j].mean()), int((bg == j).sum())] for j in range(5) if (bg == j).sum() > 0]}
+    return out
+
+
+def flujo(*k):
+    """Generador con su propia semilla por proposito: las mismas cohortes y sorteos en todos los analisis."""
+    return np.random.default_rng([2026, *k])
 
 
 # ----------------------------------------------------------------------------- ELO
@@ -282,3 +313,46 @@ def resumen(x):
     x = np.asarray(x, float); n = x.size
     se = x.std(ddof=1) / np.sqrt(n)
     return {"media": float(x.mean()), "ee": float(se), "ic_lo": float(x.mean() - 1.96 * se), "ic_hi": float(x.mean() + 1.96 * se)}
+
+
+# ----------------------------------------------------------------------------- analisis comun
+REF_N = 200_000
+
+
+def preparar(p: Params, B):
+    """Escalas, validez, cohortes y medias del ancla con las mismas semillas en todos los analisis.
+    Con los mismos parametros, cualquier analisis reproduce exactamente las cohortes de la comparacion principal."""
+    esc = Escalas(REF_N, flujo(1), p)
+    r = validez(esc, flujo(2), p)
+    d = gen_cohortes(B, flujo(3), p)
+    m_hat = medias_por_ancla(esc, r["ANCLA"], flujo(4), p, B)
+    return esc, r, d, m_hat
+
+
+def correr(d, esc, r, m_hat, caso, ex, metodos=("a", "b", "c", "d", "e", "f0", "f"), T_ELO=20, M=2000):
+    """Selecciones de cada metodo en un escenario. Cada sorteo usa su propia semilla (numeros aleatorios comunes)."""
+    xc = {"A": 0, "B": 1}[ex]
+    z, rr, eleg = puntuar(d, esc, r, caso, ex)
+    mu, sd = rr * z, np.sqrt(1 - rr**2)
+    ent = d["entrevista"]
+    out = {"eleg": eleg, "top": oraculo(d["theta"], eleg), "mu": mu, "sd": sd, "sels": {}, "P": {}}
+    S = out["sels"]
+    if "a" in metodos: S["a_minmax"] = seleccionar([minmax(d, caso, ex)], eleg, ent)
+    if "b" in metodos: S["b_z"] = seleccionar([z], eleg, ent)
+    if "c" in metodos: S["c_mu"] = seleccionar([mu], eleg, ent)
+    if "d" in metodos:
+        P = p_beca(mu, sd, eleg, flujo(5, caso, xc, 0), M=M); out["P"]["bayes"] = P
+        S["d_bayes"] = seleccionar([P, mu], eleg, ent)
+    if "e" in metodos:
+        R = elo(mu, sd, eleg, flujo(6, caso, xc), T_ELO); Rm = R.mean(1); out["R"] = Rm
+        rk = np.argsort(np.argsort(-np.where(eleg[:, None, :], R, -np.inf), axis=2), axis=2) + 1
+        out["P"]["elo"] = ((rk <= PLAZAS) & eleg[:, None, :]).mean(1)
+        S["e_elo"] = seleccionar([Rm], eleg, ent)
+    for k, code, mh in (("f0", 2, np.zeros_like(m_hat)), ("f", 1, m_hat)):
+        if k in metodos:
+            mA, sA, eA = posterior_ancla(d, esc, r, caso, mh)      # la ruta JCR entra solo con articulos; el examen, una vez, como ancla
+            PA = p_beca(mA, sA, eA, flujo(5, caso, 9, code), M=M)
+            nm = "f0_examen_comun" if k == "f0" else "f_ancla"
+            out["P"][nm] = PA
+            S[nm] = seleccionar([PA, mA], eA, ent)
+    return out
